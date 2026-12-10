@@ -114,35 +114,22 @@
         .catch(function () { return []; });
     }
 
-function showSummary(data) {
-  document.getElementById("signed-out").hidden = true;
-  document.getElementById("record").hidden = false;
-
-  var patient = data.patient;
-
-  document.getElementById("identity").textContent = [
-    formatName(patient),
-    patient.gender || "gender not recorded",
-    patient.birthDate || "birth date not recorded",
-    formatAge(patient.birthDate)
-  ].join(" · ");
-
-  fillList("problems", data.problems, function (item) {
-    return codeText(item.code);
-  });
-
-  fillList("allergies", data.allergies, function (item) {
-    return codeText(item.code);
-  });
-
-  fillList("medications", data.medications, medicationName);
-
-  fillList("immunizations", data.immunizations, function (item) {
-    return codeText(item.vaccineCode);
-  });
-
-  fillList("results", data.results, resultLine);
-}
+    function showSummary(data) {
+      document.getElementById("signed-out").hidden = true;
+      document.getElementById("record").hidden = false;
+      var patient = data.patient;
+      document.getElementById("identity").textContent = [
+        formatName(patient),
+        patient.gender || "gender not recorded",
+        patient.birthDate || "birth date not recorded",
+        formatAge(patient.birthDate)
+      ].join(" · ");
+      fillList("problems", data.problems, function (item) { return codeText(item.code); });
+      fillList("allergies", data.allergies, function (item) { return codeText(item.code); });
+      fillList("medications", data.medications, medicationName);
+      fillList("immunizations", data.immunizations, function (item) { return codeText(item.vaccineCode); });
+      fillList("results", data.results, resultLine);
+    }
 
       ].join(" · ");
       fillList("problems", data.problems, function (item) { return codeText(item.code); });
