@@ -114,25 +114,54 @@
         .catch(function () { return []; });
     }
 
-    function showSummary(data) {
-      document.getElementById("signed-out").hidden = true;
-      document.getElementById("record").hidden = false;
-      var patient = data.patient;
-      document.getElementById("identity").textContent = [
-        formatName(patient),
-        patient.gender || "gender not recorded",
-        formatDateOfBirth(patient.birthDate),
-        formatAge(patient.birthDate)
+function showSummary(data) {
+  document.getElementById("signed-out").hidden = true;
+  document.getElementById("record").hidden = false;
+
+  var patient = data.patient;
+
+  document.getElementById("identity").textContent = [
+    formatName(patient),
+    patient.gender || "gender not recorded",
+    formatDateOfBirth(patient.birthDate),
+    formatAge(patient.birthDate)
+  ].join(" · ");
+
+  fillList("problems", data.problems, function (item) {
+    return codeText(item.code);
+  });
+
+  fillList("allergies", data.allergies, function (item) {
+    return codeText(item.code);
+  });
+
+  fillList("medications", data.medications, medicationName);
+
+  fillList("immunizations", data.immunizations, function (item) {
+    return codeText(item.vaccineCode);
+  });
+
+  fillList("results", data.results, resultLine);
+}
 function formatDateOfBirth(birthDate) {
   if (!birthDate) return "birth date not recorded";
 
   var parts = birthDate.split("-");
+
+  if (parts.length !== 3) return "birth date not recorded";
+
   var date = new Date(
     Number(parts[0]),
     Number(parts[1]) - 1,
     Number(parts[2])
   );
 
+  return date.toLocaleDateString("en-US", {
+    month: "long",
+    day: "numeric",
+    year: "numeric"
+  });
+}
   return date.toLocaleDateString("en-US", {
     month: "long",
     day: "numeric",
