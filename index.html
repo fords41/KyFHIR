@@ -143,6 +143,7 @@ function showSummary(data) {
 
   fillList("results", data.results, resultLine);
 }
+
 function formatDateOfBirth(birthDate) {
   if (!birthDate) return "birth date not recorded";
 
@@ -156,12 +157,6 @@ function formatDateOfBirth(birthDate) {
     Number(parts[2])
   );
 
-  return date.toLocaleDateString("en-US", {
-    month: "long",
-    day: "numeric",
-    year: "numeric"
-  });
-}
   return date.toLocaleDateString("en-US", {
     month: "long",
     day: "numeric",
