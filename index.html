@@ -4,668 +4,1026 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>My summary | SMART Patient App</title>
+  <title>My Health Summary | SMART Patient App</title>
 
   <script src="https://cdn.jsdelivr.net/npm/fhirclient@3.0.1/bundle/fhir-client.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/qrcodejs@1.0.0/qrcode.min.js"></script>
 
   <style>
+    * {
+      box-sizing: border-box;
+    }
+
     body {
       font-family: system-ui, sans-serif;
       margin: 2rem auto;
-      max-width: 40rem;
-      line-height: 1.45;
+      max-width: 48rem;
+      line-height: 1.5;
       padding: 0 1rem;
-      background-color: #E8EFE5;
+      background: #E8EFE5;
+      color: #243329;
+    }
+
+    main {
+      background: white;
+      padding: 1.5rem;
+      border-radius: 14px;
+      box-shadow: 0 3px 12px rgba(0,0,0,.07);
+    }
+
+    h1 {
+      color: #28543A;
+    }
+
+    h2 {
+      font-size: 1.1rem;
+      margin-bottom: .4rem;
+      color: #28543A;
     }
 
     section {
       margin-top: 1.5rem;
     }
 
-    h2 {
-      font-size: 1.1rem;
-      margin-bottom: 0.3rem;
-    }
-
     ul {
-      margin: 0.2rem 0 0;
-      padding-left: 1.2rem;
+      margin: .3rem 0 0;
+      padding-left: 1.3rem;
     }
 
-    button, textarea {
+    li {
+      margin-bottom: .35rem;
+    }
+
+    button {
       font: inherit;
+      cursor: pointer;
+      border: 0;
+      border-radius: 7px;
+      padding: .65rem 1rem;
+      background: #286442;
+      color: white;
+      font-weight: 600;
+    }
+
+    button:hover {
+      background: #1c4d30;
+    }
+
+    button:disabled {
+      opacity: .6;
+      cursor: not-allowed;
     }
 
     textarea {
       width: 100%;
       min-height: 6rem;
+      font: inherit;
+      padding: .5rem;
     }
 
-    .error {
-      color: #8a1f1f;
+    a {
+      color: #245D3C;
     }
 
     .muted {
-      color: #444;
+      color: #555;
+    }
+
+    .error {
+      color: #a32222;
+      font-weight: 600;
+    }
+
+    .success {
+      color: #216638;
+      font-weight: 600;
     }
 
     .warning {
       color: #795500;
+      background: #fff5d8;
+      padding: .8rem;
+      border-radius: 7px;
+    }
+
+    .test-panel {
+      background: #f0f7f1;
+      border: 1px solid #b8d5c0;
+      padding: 1rem;
+      border-radius: 9px;
+      margin-top: .75rem;
+    }
+
+    .test-label {
+      font-size: .8rem;
+      font-weight: 700;
+      color: #795500;
+      text-transform: uppercase;
     }
 
     #qr {
       display: none;
-      margin-top: 0.75rem;
+      margin-top: .75rem;
     }
   </style>
 </head>
 
 <body>
-  <main>
-    <h1>My summary</h1>
+<main>
+  <h1>My Health Summary</h1>
 
-    <section id="signed-out">
-      <p>
-        Sign in as the patient. This app builds an International Patient
-        Summary from your sandbox record, then a SMART Health Link you can scan.
-      </p>
+  <section id="signed-out">
+    <p>
+      Sign in as a sandbox patient to view your health information.
+    </p>
+    <ul>
+      <li><a href="./launch.html">Sign in</a></li>
+      <li><a href="./health.html">Health check</a></li>
+    </ul>
+  </section>
 
-      <ul>
-        <li><a href="./launch.html">Sign in</a></li>
-        <li><a href="./health.html">Health check</a></li>
-      </ul>
+  <section id="record" hidden>
+
+    <section>
+      <h2>Patient Information</h2>
+      <p id="identity"></p>
     </section>
 
-    <section id="record" hidden>
-      <h2>Patient</h2>
-      <p id="identity"></p>
-
-      <h2>Problems</h2>
+    <section>
+      <h2>Medical Problems</h2>
       <ul id="problems"></ul>
+    </section>
 
-      <h2>Allergies</h2>
+    <section>
+      <h2>Allergies and Intolerances</h2>
       <ul id="allergies"></ul>
 
-      <h2>Medications</h2>
-      <ul id="medications"></ul>
+      <div class="test-panel">
+        <p class="test-label">Sandbox demonstration feature</p>
 
-      <h2>Immunizations</h2>
-      <ul id="immunizations"></ul>
-
-      <h2>Results</h2>
-      <ul id="results"></ul>
-
-      <section>
-        <h2>SMART Health Link</h2>
-
-        <p class="muted">
-          Creates a SMART Health Link and hosts the encrypted summary
-          on the public SHL demo server so you can scan right away.
+        <p>
+          Add a fictional penicillin allergy to the currently
+          signed-in sandbox patient.
         </p>
 
         <p>
-          <button id="share" type="button">Create health link</button>
+          <button id="add-allergy" type="button">
+            Add Penicillin Test Allergy
+          </button>
         </p>
 
-        <p id="share-status" class="muted" role="status" aria-live="polite"></p>
+        <p id="allergy-status"
+           class="muted"
+           role="status"
+           aria-live="polite"></p>
 
-        <textarea id="share-link" hidden readonly></textarea>
-
-        <p id="qr" aria-label="QR code for the SMART Health Link"></p>
-      </section>
-
-      <p><a href="./" id="sign-out">Sign out</a></p>
+        <p class="muted">
+          Test data only. The example reaction is a fictional mild rash.
+          The record is marked unconfirmed and should never be interpreted
+          as a real clinical allergy.
+        </p>
+      </div>
     </section>
 
-    <p id="error" class="error" hidden role="alert"></p>
-  </main>
+    <section>
+      <h2>Medications</h2>
+      <ul id="medications"></ul>
+    </section>
 
-  <script>
-    var params = new URLSearchParams(location.search);
+    <section>
+      <h2>Immunizations</h2>
+      <ul id="immunizations"></ul>
+    </section>
 
-    var cameBackFromAuth =
-      params.has("code") ||
-      params.has("error") ||
-      params.has("state");
+    <section>
+      <h2>Observation Results</h2>
+      <ul id="results"></ul>
+    </section>
 
-    var summary = null;
+    <section>
+      <h2>SMART Health Link</h2>
 
-    FHIR.oauth2.ready()
-      .then(loadSummary)
-      .then(showSummary)
-      .catch(function (error) {
-        if (cameBackFromAuth) {
-          showError(error);
-        }
-      });
+      <p class="muted">
+        Create an encrypted International Patient Summary
+        and generate a QR code for sharing.
+      </p>
 
-    document.getElementById("sign-out").addEventListener("click", function (event) {
-      event.preventDefault();
-      sessionStorage.clear();
-      location.href = "./";
-    });
+      <button id="share" type="button">
+        Create Health Link
+      </button>
 
-    document.getElementById("share").addEventListener("click", function () {
-      createHealthLink(summary).catch(function (error) {
-        document.getElementById("share-status").textContent =
-          error.message || String(error);
-      });
-    });
+      <p id="share-status"
+         class="muted"
+         role="status"
+         aria-live="polite"></p>
 
-    // The sandbox does not implement Patient/$summary.
-    // These individual patient-scoped reads assemble the summary.
+      <textarea id="share-link" hidden readonly></textarea>
 
-    function loadSummary(client) {
-      var id = client.patient.id;
+      <p id="qr" aria-label="QR code for SMART Health Link"></p>
+    </section>
 
-      return Promise.all([
-        client.patient.read(),
-        search(client, "Condition", id),
-        search(client, "AllergyIntolerance", id),
-        search(client, "MedicationRequest", id),
-        search(client, "Immunization", id),
-        search(client, "Observation", id)
-      ]).then(function (rows) {
+    <p><a href="./" id="sign-out">Sign out</a></p>
+  </section>
 
-        summary = {
-          patient: rows[0],
+  <p id="error" class="error" hidden role="alert"></p>
+</main>
 
-          problems: rows[1].items,
-          allergies: rows[2].items,
-          medications: rows[3].items,
-          immunizations: rows[4].items,
-          results: rows[5].items,
+<script>
+"use strict";
 
-          // Track failures separately from successful empty searches.
-          errors: {
-            problems: rows[1].error,
-            allergies: rows[2].error,
-            medications: rows[3].error,
-            immunizations: rows[4].error,
-            results: rows[5].error
-          }
-        };
+var summary = null;
+var fhirClient = null;
 
-        return summary;
-      });
+var params = new URLSearchParams(location.search);
+
+var cameBackFromAuth =
+  params.has("code") ||
+  params.has("error") ||
+  params.has("state");
+
+FHIR.oauth2.ready()
+  .then(function(client) {
+    fhirClient = client;
+    return loadSummary(client);
+  })
+  .then(showSummary)
+  .catch(function(error) {
+    if (cameBackFromAuth) {
+      showError(error);
     }
+  });
 
-    // Returns both the resources and request status.
-    // A failed request is NOT treated as a successful empty search.
+document.getElementById("sign-out")
+  .addEventListener("click", function(event) {
+    event.preventDefault();
+    sessionStorage.clear();
+    location.href = "./";
+  });
 
-    function search(client, type, patientId) {
-      return client.request(
-        type + "?patient=" +
-        encodeURIComponent(patientId) +
-        "&_count=20"
-      )
-        .then(function (bundle) {
+document.getElementById("share")
+  .addEventListener("click", function() {
+    createHealthLink(summary).catch(function(error) {
+      document.getElementById("share-status").textContent =
+        error.message || String(error);
+    });
+  });
 
-          return {
-            items: ((bundle && bundle.entry) || [])
-              .map(function (entry) {
-                return entry.resource;
-              })
-              .filter(Boolean),
+document.getElementById("add-allergy")
+  .addEventListener("click", addPenicillinTestAllergy);
 
-            error: null
-          };
 
+// --------------------------------------------------
+// LOAD PATIENT SUMMARY
+// --------------------------------------------------
+
+function loadSummary(client) {
+  var patientId = client.patient.id;
+
+  if (!patientId) {
+    throw new Error("No signed-in patient was found.");
+  }
+
+  return Promise.all([
+    client.patient.read(),
+    search(client, "Condition", patientId),
+    search(client, "AllergyIntolerance", patientId),
+    search(client, "MedicationRequest", patientId),
+    search(client, "Immunization", patientId),
+    search(client, "Observation", patientId)
+  ]).then(function(rows) {
+
+    summary = {
+      patient: rows[0],
+      problems: rows[1].items,
+      allergies: rows[2].items,
+      medications: rows[3].items,
+      immunizations: rows[4].items,
+      results: rows[5].items,
+
+      errors: {
+        problems: rows[1].error,
+        allergies: rows[2].error,
+        medications: rows[3].error,
+        immunizations: rows[4].error,
+        results: rows[5].error
+      }
+    };
+
+    return summary;
+  });
+}
+
+
+function search(client, type, patientId) {
+  return client.request(
+    type + "?patient=" +
+    encodeURIComponent(patientId) +
+    "&_count=100"
+  )
+  .then(function(bundle) {
+    return {
+      items: ((bundle && bundle.entry) || [])
+        .map(function(entry) {
+          return entry.resource;
         })
-        .catch(function () {
+        .filter(Boolean),
+      error: null
+    };
+  })
+  .catch(function(error) {
+    console.error("FHIR search failed:", type, error);
 
-          return {
-            items: [],
-            error: true
-          };
+    return {
+      items: [],
+      error: true
+    };
+  });
+}
 
-        });
-    }
 
-    function showSummary(data) {
-      document.getElementById("signed-out").hidden = true;
-      document.getElementById("record").hidden = false;
+// --------------------------------------------------
+// ADD FICTIONAL PENICILLIN ALLERGY
+// --------------------------------------------------
 
-      var patient = data.patient;
+async function addPenicillinTestAllergy() {
+  var button = document.getElementById("add-allergy");
+  var status = document.getElementById("allergy-status");
 
-      document.getElementById("identity").textContent = [
-        formatName(patient),
-        patient.gender || "gender not recorded",
-        patient.birthDate || "birth date not recorded",
-        formatAge(patient.birthDate)
-      ].join(" · ");
+  if (!fhirClient || !summary || !summary.patient) {
+    status.className = "error";
+    status.textContent = "No active patient session was found.";
+    return;
+  }
 
-      fillList(
-        "problems",
-        data.problems,
-        function (item) {
-          return codeText(item.code);
-        },
-        data.errors.problems
-      );
+  if (summary.errors.allergies) {
+    status.className = "error";
+    status.textContent =
+      "Allergies could not be retrieved. Reload the app before trying again.";
+    return;
+  }
 
+  button.disabled = true;
+  status.className = "muted";
+  status.textContent = "Checking existing allergy records...";
+
+  try {
+    var patientId = fhirClient.patient.id;
+
+    // Retrieve the patient's current allergies before creating
+    // anything, to avoid creating a duplicate demonstration record.
+
+    var bundle = await fhirClient.request(
+      "AllergyIntolerance?patient=" +
+      encodeURIComponent(patientId) +
+      "&_count=100"
+    );
+
+    var existing = ((bundle && bundle.entry) || [])
+      .map(function(entry) {
+        return entry.resource;
+      })
+      .filter(Boolean);
+
+    var marker = "KYFHIR-FICTIONAL-PENICILLIN-TEST";
+
+    var alreadyExists = existing.some(function(item) {
+      return (item.note || []).some(function(note) {
+        return (note.text || "").includes(marker);
+      });
+    });
+
+    if (alreadyExists) {
+      summary.allergies = existing;
       fillList(
         "allergies",
-        data.allergies,
-        function (item) {
-          return codeText(item.code);
-        },
-        data.errors.allergies
+        summary.allergies,
+        allergyLine,
+        false
       );
 
-      fillList(
-        "medications",
-        data.medications,
-        medicationName,
-        data.errors.medications
-      );
-
-      fillList(
-        "immunizations",
-        data.immunizations,
-        function (item) {
-          return codeText(item.vaccineCode);
-        },
-        data.errors.immunizations
-      );
-
-      fillList(
-        "results",
-        data.results,
-        resultLine,
-        data.errors.results
-      );
-
-      // Tell the patient if any sections could not be retrieved.
-      var failedSections = Object.keys(data.errors).filter(function (name) {
-        return data.errors[name];
-      });
-
-      if (failedSections.length) {
-        var warning = document.createElement("p");
-
-        warning.className = "warning";
-        warning.textContent =
-          "Some health information could not be retrieved. " +
-          "Review the messages above. The health link cannot be created " +
-          "until all sections load successfully.";
-
-        document.getElementById("record").insertBefore(
-          warning,
-          document.getElementById("record").querySelector("section")
-        );
-      }
-    }
-
-    // Display three distinct states:
-    // 1. Records returned.
-    // 2. Successful search with no records returned.
-    // 3. Request failed.
-
-    function fillList(id, items, label, requestFailed) {
-      var list = document.getElementById(id);
-
-      list.textContent = "";
-
-      if (requestFailed || !items.length) {
-        var message = document.createElement("li");
-
-        if (requestFailed) {
-          message.textContent =
-            "Unable to retrieve this information. Please try again later.";
-        } else {
-          message.textContent =
-            "No records were returned. This does not confirm that no such information exists.";
-        }
-
-        list.appendChild(message);
-        return;
-      }
-
-      items.forEach(function (item) {
-        var li = document.createElement("li");
-
-        li.textContent = label(item) || "Unnamed";
-
-        list.appendChild(li);
-      });
-    }
-
-    // SMART Health Link:
-    // Encrypt the IPS and host it on the public SHL demo API.
-
-    async function createHealthLink(data) {
-      var status = document.getElementById("share-status");
-
-      if (!data) {
-        throw new Error("No patient summary is available.");
-      }
-
-      var failedSections = Object.keys(data.errors).filter(function (name) {
-        return data.errors[name];
-      });
-
-      if (failedSections.length) {
-        throw new Error(
-          "The summary cannot be shared because some sections " +
-          "could not be retrieved. Reload the app and try again."
-        );
-      }
-
-      status.textContent = "Encrypting the summary…";
-
-      var jose = await import(
-        "https://cdn.jsdelivr.net/npm/jose@4.15.5/+esm"
-      );
-
-      var bundle = ipsBundle(data);
-
-      var keyBytes = crypto.getRandomValues(new Uint8Array(32));
-      var key = base64url(keyBytes);
-
-      var token = await new jose.CompactEncrypt(
-        new TextEncoder().encode(JSON.stringify(bundle))
-      )
-        .setProtectedHeader({
-          alg: "dir",
-          enc: "A256GCM",
-          cty: "application/fhir+json"
-        })
-        .encrypt(keyBytes);
-
-      status.textContent = "Hosting the encrypted file…";
-
-      var created = await fetch(
-        "https://api.vaxx.link/api/shl",
-        {
-          method: "POST",
-          headers: {
-            "content-type": "application/json"
-          },
-          body: "{}"
-        }
-      );
-
-      if (!created.ok) {
-        throw new Error(
-          "Could not create a health link (" + created.status + ")."
-        );
-      }
-
-      var shl = await created.json();
-
-      var uploaded = await fetch(
-        "https://api.vaxx.link/api/shl/" +
-        encodeURIComponent(shl.id) +
-        "/file",
-        {
-          method: "POST",
-          headers: {
-            "content-type": "application/fhir+json",
-            authorization: "Bearer " + shl.managementToken
-          },
-          body: token
-        }
-      );
-
-      if (!uploaded.ok) {
-        throw new Error(
-          "Could not host the encrypted summary (" +
-          uploaded.status + ")."
-        );
-      }
-
-      var payload = {
-        url: "https://api.vaxx.link/api/shl/" + shl.id,
-        key: key,
-        label: "International Patient Summary"
-      };
-
-      var shlink = "shlink:/" + base64url(JSON.stringify(payload));
-
-      var viewer =
-        "https://viewer.tcpdev.org/shlink.html#" + shlink;
-
-      var box = document.getElementById("share-link");
-
-      box.hidden = false;
-      box.value = viewer;
-
-      await drawQr(viewer);
-
+      status.className = "warning";
       status.textContent =
-        "Scan this code, or copy the link.";
+        "The fictional penicillin test record already exists for this patient. No duplicate was created.";
+
+      return;
     }
 
-    function drawQr(text) {
-      var holder = document.getElementById("qr");
+    status.textContent = "Creating fictional allergy record...";
 
-      holder.style.display = "block";
-      holder.textContent = "";
+    // FHIR R4 AllergyIntolerance resource.
+    // All clinical details below are fictional test data.
 
-      new QRCode(holder, {
-        text: text,
-        width: 240,
-        height: 240,
-        correctLevel: QRCode.CorrectLevel.L
-      });
-    }
+    var allergy = {
+      resourceType: "AllergyIntolerance",
 
-    function ipsBundle(data) {
-      var patient = data.patient;
+      clinicalStatus: {
+        coding: [{
+          system:
+            "http://terminology.hl7.org/CodeSystem/allergyintolerance-clinical",
+          code: "active",
+          display: "Active"
+        }]
+      },
 
-      var entries = [entry(patient)];
+      verificationStatus: {
+        coding: [{
+          system:
+            "http://terminology.hl7.org/CodeSystem/allergyintolerance-verification",
+          code: "unconfirmed",
+          display: "Unconfirmed"
+        }]
+      },
 
-      var problems = data.problems.map(entry);
-      var allergies = data.allergies.map(entry);
-      var medications = data.medications.map(entry);
-      var immunizations = data.immunizations.map(entry);
-      var results = data.results.map(entry);
+      type: "allergy",
 
-      entries = entries.concat(
-        problems,
-        allergies,
-        medications,
-        immunizations,
-        results
+      category: [
+        "medication"
+      ],
+
+      criticality: "low",
+
+      code: {
+        text: "Penicillin (fictional test allergy)"
+      },
+
+      patient: {
+        reference: "Patient/" + patientId
+      },
+
+      recordedDate: new Date().toISOString(),
+
+      reaction: [{
+        manifestation: [{
+          text: "Mild rash (fictional test reaction)"
+        }],
+        severity: "mild"
+      }],
+
+      note: [{
+        text:
+          marker +
+          ": FICTIONAL SANDBOX TEST DATA ONLY. " +
+          "This is not a verified or clinically established allergy."
+      }]
+    };
+
+    // Create the resource on the FHIR server using the
+    // currently authenticated SMART patient session.
+
+    var created = await fhirClient.create(allergy);
+
+    if (!created || !created.id) {
+      throw new Error(
+        "The server did not return a created allergy resource."
       );
+    }
 
-      var composition = {
-        resourceType: "Composition",
-        status: "final",
-        type: loinc("60591-5", "Patient summary Document"),
-        subject: {
-          reference: "urn:uuid:" + patient.id
-        },
-        date: new Date().toISOString(),
-        title: "International Patient Summary",
-        author: [
-          {
-            display: "SMART Patient App"
-          }
-        ],
-        section: [
-          section("Problems", "11450-4", problems),
-          section("Allergies and intolerances", "48765-2", allergies),
-          section("Medications", "10160-0", medications),
-          section("Immunizations", "11369-6", immunizations),
-          section("Results", "30954-2", results)
-        ]
-      };
+    // Refresh the displayed allergy list immediately.
 
-      entries.unshift(entry(composition));
+    summary.allergies.push(created);
 
+    fillList(
+      "allergies",
+      summary.allergies,
+      allergyLine,
+      false
+    );
+
+    status.className = "success";
+
+    status.textContent =
+      "Success! Fictional Penicillin Test Allergy created for patient " +
+      patientId +
+      ". FHIR Resource ID: " +
+      created.id;
+
+  } catch (error) {
+    console.error("Allergy creation failed:", error);
+
+    status.className = "error";
+
+    status.textContent =
+      "Could not create the test allergy. " +
+      (error.message || String(error)) +
+      " Check that patient/AllergyIntolerance.write permission is enabled.";
+  } finally {
+    button.disabled = false;
+  }
+}
+
+
+// --------------------------------------------------
+// DISPLAY PATIENT SUMMARY
+// --------------------------------------------------
+
+function showSummary(data) {
+  document.getElementById("signed-out").hidden = true;
+  document.getElementById("record").hidden = false;
+
+  var patient = data.patient;
+
+  document.getElementById("identity").textContent = [
+    formatName(patient),
+    patient.gender || "Gender not recorded",
+    patient.birthDate || "Birth date not recorded",
+    formatAge(patient.birthDate)
+  ].join(" · ");
+
+  fillList(
+    "problems",
+    data.problems,
+    function(item) {
+      return codeText(item.code);
+    },
+    data.errors.problems
+  );
+
+  fillList(
+    "allergies",
+    data.allergies,
+    allergyLine,
+    data.errors.allergies
+  );
+
+  fillList(
+    "medications",
+    data.medications,
+    medicationName,
+    data.errors.medications
+  );
+
+  fillList(
+    "immunizations",
+    data.immunizations,
+    function(item) {
+      return codeText(item.vaccineCode);
+    },
+    data.errors.immunizations
+  );
+
+  fillList(
+    "results",
+    data.results,
+    resultLine,
+    data.errors.results
+  );
+
+  var failedSections = Object.keys(data.errors).filter(
+    function(name) {
+      return data.errors[name];
+    }
+  );
+
+  if (failedSections.length) {
+    var warning = document.createElement("p");
+
+    warning.className = "warning";
+    warning.textContent =
+      "Some health information could not be retrieved. " +
+      "The displayed summary may be incomplete. " +
+      "The health link cannot be created until all sections load successfully.";
+
+    document.getElementById("record").insertBefore(
+      warning,
+      document.getElementById("record").firstChild
+    );
+  }
+}
+
+
+// --------------------------------------------------
+// ALLERGY DISPLAY
+// --------------------------------------------------
+
+function allergyLine(resource) {
+  var name = codeText(resource.code) || "Unnamed allergy";
+
+  var verification =
+    codeText(resource.verificationStatus) || "Verification unknown";
+
+  var reaction = "";
+
+  if (resource.reaction && resource.reaction.length) {
+    var manifestations =
+      resource.reaction[0].manifestation || [];
+
+    if (manifestations.length) {
+      reaction = codeText(manifestations[0]);
+    }
+  }
+
+  var isTest = (resource.note || []).some(function(note) {
+    return (note.text || "").includes(
+      "KYFHIR-FICTIONAL-PENICILLIN-TEST"
+    );
+  });
+
+  var label = isTest ? " [FICTIONAL TEST RECORD]" : "";
+
+  return name + label +
+    " — " + verification +
+    (reaction ? " — Reaction: " + reaction : "");
+}
+
+
+// --------------------------------------------------
+// LIST DISPLAY
+// --------------------------------------------------
+
+function fillList(id, items, label, requestFailed) {
+  var list = document.getElementById(id);
+
+  list.textContent = "";
+
+  if (requestFailed || !items.length) {
+    var message = document.createElement("li");
+
+    message.textContent = requestFailed
+      ? "Unable to retrieve this information. Please try again later."
+      : "No records were returned. This does not confirm that no such information exists.";
+
+    list.appendChild(message);
+    return;
+  }
+
+  items.forEach(function(item) {
+    var li = document.createElement("li");
+
+    li.textContent = label(item) || "Unnamed";
+    list.appendChild(li);
+  });
+}
+
+
+// --------------------------------------------------
+// SMART HEALTH LINK
+// --------------------------------------------------
+
+async function createHealthLink(data) {
+  var status = document.getElementById("share-status");
+
+  if (!data) {
+    throw new Error("No patient summary is available.");
+  }
+
+  var failedSections = Object.keys(data.errors).filter(
+    function(name) {
+      return data.errors[name];
+    }
+  );
+
+  if (failedSections.length) {
+    throw new Error(
+      "The summary cannot be shared because some sections could not be retrieved."
+    );
+  }
+
+  status.textContent = "Encrypting the summary...";
+
+  var jose = await import(
+    "https://cdn.jsdelivr.net/npm/jose@4.15.5/+esm"
+  );
+
+  var bundle = ipsBundle(data);
+
+  var keyBytes = crypto.getRandomValues(new Uint8Array(32));
+  var key = base64url(keyBytes);
+
+  var token = await new jose.CompactEncrypt(
+    new TextEncoder().encode(JSON.stringify(bundle))
+  )
+  .setProtectedHeader({
+    alg: "dir",
+    enc: "A256GCM",
+    cty: "application/fhir+json"
+  })
+  .encrypt(keyBytes);
+
+  status.textContent = "Hosting encrypted summary...";
+
+  var created = await fetch(
+    "https://api.vaxx.link/api/shl",
+    {
+      method: "POST",
+      headers: {
+        "content-type": "application/json"
+      },
+      body: "{}"
+    }
+  );
+
+  if (!created.ok) {
+    throw new Error(
+      "Could not create health link (" + created.status + ")."
+    );
+  }
+
+  var shl = await created.json();
+
+  var uploaded = await fetch(
+    "https://api.vaxx.link/api/shl/" +
+    encodeURIComponent(shl.id) +
+    "/file",
+    {
+      method: "POST",
+      headers: {
+        "content-type": "application/fhir+json",
+        authorization: "Bearer " + shl.managementToken
+      },
+      body: token
+    }
+  );
+
+  if (!uploaded.ok) {
+    throw new Error(
+      "Could not host encrypted summary (" + uploaded.status + ")."
+    );
+  }
+
+  var payload = {
+    url: "https://api.vaxx.link/api/shl/" + shl.id,
+    key: key,
+    label: "International Patient Summary"
+  };
+
+  var shlink = "shlink:/" + base64url(JSON.stringify(payload));
+
+  var viewer =
+    "https://viewer.tcpdev.org/shlink.html#" + shlink;
+
+  var box = document.getElementById("share-link");
+
+  box.hidden = false;
+  box.value = viewer;
+
+  drawQr(viewer);
+
+  status.textContent =
+    "Scan the QR code or copy the link below.";
+}
+
+
+function drawQr(text) {
+  var holder = document.getElementById("qr");
+
+  holder.style.display = "block";
+  holder.textContent = "";
+
+  new QRCode(holder, {
+    text: text,
+    width: 240,
+    height: 240,
+    correctLevel: QRCode.CorrectLevel.L
+  });
+}
+
+
+// --------------------------------------------------
+// INTERNATIONAL PATIENT SUMMARY BUNDLE
+// --------------------------------------------------
+
+function ipsBundle(data) {
+  var patient = data.patient;
+
+  var entries = [entry(patient)];
+
+  var problems = data.problems.map(entry);
+  var allergies = data.allergies.map(entry);
+  var medications = data.medications.map(entry);
+  var immunizations = data.immunizations.map(entry);
+  var results = data.results.map(entry);
+
+  entries = entries.concat(
+    problems,
+    allergies,
+    medications,
+    immunizations,
+    results
+  );
+
+  var composition = {
+    resourceType: "Composition",
+    status: "final",
+
+    type: loinc(
+      "60591-5",
+      "Patient summary Document"
+    ),
+
+    subject: {
+      reference: "urn:uuid:" + patient.id
+    },
+
+    date: new Date().toISOString(),
+
+    title: "International Patient Summary",
+
+    author: [{
+      display: "SMART Patient App"
+    }],
+
+    section: [
+      section("Problems", "11450-4", problems),
+      section("Allergies and intolerances", "48765-2", allergies),
+      section("Medications", "10160-0", medications),
+      section("Immunizations", "11369-6", immunizations),
+      section("Results", "30954-2", results)
+    ]
+  };
+
+  entries.unshift(entry(composition));
+
+  return {
+    resourceType: "Bundle",
+    type: "document",
+    timestamp: new Date().toISOString(),
+    entry: entries
+  };
+}
+
+
+function entry(resource) {
+  if (!resource.id) {
+    resource.id = crypto.randomUUID();
+  }
+
+  return {
+    fullUrl: "urn:uuid:" + resource.id,
+    resource: resource
+  };
+}
+
+
+function section(title, code, entries) {
+  var result = {
+    title: title,
+    code: loinc(code, title)
+  };
+
+  if (entries.length) {
+    result.entry = entries.map(function(item) {
       return {
-        resourceType: "Bundle",
-        type: "document",
-        timestamp: new Date().toISOString(),
-        entry: entries
+        reference: item.fullUrl
       };
-    }
+    });
+  } else {
+    result.emptyReason = {
+      text: "No information available"
+    };
+  }
 
-    function entry(resource) {
-      if (!resource.id) {
-        resource.id = crypto.randomUUID();
-      }
+  return result;
+}
 
-      return {
-        fullUrl: "urn:uuid:" + resource.id,
-        resource: resource
-      };
-    }
 
-    function section(title, code, entries) {
-      var section = {
-        title: title,
-        code: loinc(code, title)
-      };
+function loinc(code, display) {
+  return {
+    coding: [{
+      system: "http://loinc.org",
+      code: code,
+      display: display
+    }]
+  };
+}
 
-      if (entries.length) {
-        section.entry = entries.map(function (item) {
-          return {
-            reference: item.fullUrl
-          };
-        });
-      } else {
-        section.emptyReason = {
-          text: "No information available"
-        };
-      }
 
-      return section;
-    }
+// --------------------------------------------------
+// FHIR DISPLAY HELPERS
+// --------------------------------------------------
 
-    function loinc(code, display) {
-      return {
-        coding: [
-          {
-            system: "http://loinc.org",
-            code: code,
-            display: display
-          }
-        ]
-      };
-    }
+function codeText(codeable) {
+  if (!codeable) return "";
 
-    function codeText(codeable) {
-      if (!codeable) return "";
+  if (codeable.text) {
+    return codeable.text;
+  }
 
-      if (codeable.text) {
-        return codeable.text;
-      }
+  var coding = (codeable.coding || [])[0];
 
-      var coding = (codeable.coding || [])[0];
+  return (coding && (coding.display || coding.code)) || "";
+}
 
-      return (coding && (coding.display || coding.code)) || "";
-    }
 
-    function medicationName(resource) {
-      return codeText(resource.medicationCodeableConcept) ||
-        (resource.medicationReference &&
-          resource.medicationReference.display) ||
-        "Medication";
-    }
+function medicationName(resource) {
+  return codeText(resource.medicationCodeableConcept) ||
+    (resource.medicationReference &&
+      resource.medicationReference.display) ||
+    "Medication";
+}
 
-    function resultLine(resource) {
-      var name = codeText(resource.code) || "Result";
 
-      var quantity = resource.valueQuantity;
+function resultLine(resource) {
+  var name = codeText(resource.code) || "Result";
 
-      if (quantity && quantity.value != null) {
-        return name + ": " +
-          quantity.value +
-          (quantity.unit ? " " + quantity.unit : "");
-      }
+  var quantity = resource.valueQuantity;
 
-      if (resource.valueString) {
-        return name + ": " + resource.valueString;
-      }
+  if (quantity && quantity.value != null) {
+    return name + ": " +
+      quantity.value +
+      (quantity.unit ? " " + quantity.unit : "");
+  }
 
-      return name;
-    }
+  if (resource.valueString) {
+    return name + ": " + resource.valueString;
+  }
 
-    function formatName(patient) {
-      var names = Array.isArray(patient.name)
-        ? patient.name
-        : [];
+  return name;
+}
 
-      var name =
-        names.filter(function (item) {
-          return item.use === "official";
-        })[0] || names[0];
 
-      if (!name) {
-        return "Name not recorded";
-      }
+function formatName(patient) {
+  var names = Array.isArray(patient.name)
+    ? patient.name
+    : [];
 
-      if (name.text) {
-        return name.text;
-      }
+  var name =
+    names.filter(function(item) {
+      return item.use === "official";
+    })[0] || names[0];
 
-      var given = Array.isArray(name.given)
-        ? name.given.join(" ")
-        : "";
+  if (!name) {
+    return "Name not recorded";
+  }
 
-      return (
-        given + " " + (name.family || "")
-      ).trim() || "Name not recorded";
-    }
+  if (name.text) {
+    return name.text;
+  }
 
-    function formatAge(birthDate) {
-      if (!birthDate) {
-        return "age not recorded";
-      }
+  var given = Array.isArray(name.given)
+    ? name.given.join(" ")
+    : "";
 
-      var parts = birthDate.split("-");
+  return (
+    given + " " + (name.family || "")
+  ).trim() || "Name not recorded";
+}
 
-      var year = Number(parts[0]);
-      var month = Number(parts[1] || 1) - 1;
-      var day = Number(parts[2] || 1);
 
-      var today = new Date();
+function formatAge(birthDate) {
+  if (!birthDate) {
+    return "Age not recorded";
+  }
 
-      var age = today.getFullYear() - year;
+  var parts = birthDate.split("-");
 
-      if (
-        today.getMonth() < month ||
-        (
-          today.getMonth() === month &&
-          today.getDate() < day
-        )
-      ) {
-        age -= 1;
-      }
+  var year = Number(parts[0]);
+  var month = Number(parts[1] || 1) - 1;
+  var day = Number(parts[2] || 1);
 
-      return age + " years";
-    }
+  var today = new Date();
 
-    function base64url(value) {
-      var bytes =
-        typeof value === "string"
-          ? new TextEncoder().encode(value)
-          : value;
+  var age = today.getFullYear() - year;
 
-      var binary = "";
+  if (
+    today.getMonth() < month ||
+    (
+      today.getMonth() === month &&
+      today.getDate() < day
+    )
+  ) {
+    age -= 1;
+  }
 
-      bytes.forEach(function (byte) {
-        binary += String.fromCharCode(byte);
-      });
+  return age + " years";
+}
 
-      return btoa(binary)
-        .replace(/=+$/g, "")
-        .replace(/\+/g, "-")
-        .replace(/\//g, "_");
-    }
 
-    function showError(error) {
-      var node = document.getElementById("error");
+// --------------------------------------------------
+// BASE64 URL ENCODING
+// --------------------------------------------------
 
-      node.hidden = false;
+function base64url(value) {
+  var bytes =
+    typeof value === "string"
+      ? new TextEncoder().encode(value)
+      : value;
 
-      node.textContent =
-        (error && error.message) || String(error);
-    }
-  </script>
+  var binary = "";
+
+  bytes.forEach(function(byte) {
+    binary += String.fromCharCode(byte);
+  });
+
+  return btoa(binary)
+    .replace(/=+$/g, "")
+    .replace(/\+/g, "-")
+    .replace(/\//g, "_");
+}
+
+
+// --------------------------------------------------
+// ERROR DISPLAY
+// --------------------------------------------------
+
+function showError(error) {
+  var node = document.getElementById("error");
+
+  node.hidden = false;
+
+  node.textContent =
+    (error && error.message) || String(error);
+}
+
+</script>
 </body>
 </html>
