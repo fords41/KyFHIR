@@ -2,9 +2,8 @@
 
 A patient-facing SMART on FHIR web application that empowers individuals to access their clinical health records, test sandbox allergy updates, and share an encrypted health summary via a scannable QR code. Built as static web files hosted on GitHub Pages, the app connects to the SMART Health IT R4 sandbox using synthetic patient records.
 
-* **Live App (Launch):** https://github.io
-* **App Dashboard (Redirect Target):** https://github.io
-* **Repository:** https://github.com
+* **Live App (Launch):** https://fords41.github.io/KyFHIR/index.html
+* **Repository:** https://github.com/fords41/KyFHIR
 
 ---
 
