@@ -15,10 +15,10 @@ A patient-facing SMART on FHIR web application that empowers individuals to acce
 * **Configuration Required:** None; all public parameters are embedded in `launch.html`
 
 ### Step-by-Step Guide
-1. Navigate to `https://github.io` to initiate the sign-in redirect.
+1. Navigate to https://fords41.github.io/KyFHIR/index.html to initiate the sign-in redirect.
 2. On the **Patient Login** screen, select any synthetic patient profile from the sandbox list and log in.
 3. On the **Authorize App Launch** prompt, review the requested read permissions and select **Approve**.
-4. Once redirected to `https://github.io` (**My Health Summary**), verify that the six clinical sections load with the patient's data.
+4. Once redirected to the app (**My Health Summary**), verify that the six clinical sections load with the patient's data.
 5. Under **Allergies and Intolerances**, select **Add Penicillin Test Allergy** to demonstrate adding a temporary sandbox record.
 6. Under **SMART Health Link**, select **Create Health Link** to generate an encrypted International Patient Summary (IPS) and QR code for sharing.
 
