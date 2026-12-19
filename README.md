@@ -2,8 +2,8 @@
 
 A patient-facing SMART on FHIR web application that empowers individuals to access their clinical health records, test sandbox allergy updates, and share an encrypted health summary via a scannable QR code. Built as static web files hosted on GitHub Pages, the app connects to the SMART Health IT R4 sandbox using synthetic patient records.
 
-* **Live App:** https://github.io
-* **Main Dashboard:** https://github.io
+* **Live App (Launch):** https://github.io
+* **App Dashboard (Redirect Target):** https://github.io
 * **Repository:** https://github.com
 
 ---
@@ -19,7 +19,7 @@ A patient-facing SMART on FHIR web application that empowers individuals to acce
 1. Navigate to `https://github.io` to initiate the sign-in redirect.
 2. On the **Patient Login** screen, select any synthetic patient profile from the sandbox list and log in.
 3. On the **Authorize App Launch** prompt, review the requested read permissions and select **Approve**.
-4. Once redirected to `index.html` (**My Health Summary**), verify that the six clinical sections load with the patient's data.
+4. Once redirected to `https://github.io` (**My Health Summary**), verify that the six clinical sections load with the patient's data.
 5. Under **Allergies and Intolerances**, select **Add Penicillin Test Allergy** to demonstrate adding a temporary sandbox record.
 6. Under **SMART Health Link**, select **Create Health Link** to generate an encrypted International Patient Summary (IPS) and QR code for sharing.
 
@@ -102,4 +102,3 @@ This app directly supports the **CMS "Kill the Clipboard"** initiative by giving
 2. Open **Settings → Pages**, select **Deploy from a branch**, set the branch to `main` and folder to `/ (root)`, and save.
 3. Update `redirectUri` in `launch.html` to point to `https://<your-username>.github.io/<your-repo>/index.html`.
 4. Open `https://<your-username>.github.io/<your-repo>/launch.html` to test the launch flow.
-Use code with caution.
