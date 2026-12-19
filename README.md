@@ -9,7 +9,7 @@ A patient-facing SMART on FHIR web application that empowers individuals to acce
 
 ## Launch Instructions
 
-* **Starting URL:** `https://github.io`
+* **Starting URL:** [`https://github.io`](https://fords41.github.io/KyFHIR/index.html)
 * **Target Server:** SMART Health IT R4 Sandbox (`launch.smarthealthit.org`) — preconfigured in `launch.html`
 * **Launch Mode:** Patient standalone launch (sandbox launch type `3`)
 * **Configuration Required:** None; all public parameters are embedded in `launch.html`
